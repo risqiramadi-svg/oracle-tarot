@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oracle Tarot Pro - Warkop Teras Kopi 1</title>
+  <!-- Library QR Code Generator Internal -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #0b0914;
+      --card-bg: #15102a;
+      --accent-color: #ffd700;
+      --accent-purple: #a855f7;
+      --text-color: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #2e2352;
+      --qris-red: #ea212d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px 10px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      border-radius: 20px;
+      padding: 28px 22px;
+      max-width: 580px;
+      width: 100%;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--accent-color);
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      color: var(--accent-color);
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #06040d;
+      color: var(--text-color);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-purple);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8b5cf6, #4c1d95);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #a855f7, #5b21b6);
+    }
+
+    /* Modal Pop-up QRIS */
+    .modal-paywall {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      color: #111;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    .qris-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 8px;
+    }
+
+    .qris-logo {
+      font-weight: 900;
+      font-size: 1.4rem;
+      color: var(--qris-red);
+      letter-spacing: -1px;
+    }
+
+    .qris-price {
+      background: #f3f4f6;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      color: #059669;
+      font-size: 0.95rem;
+    }
+
+    .merchant-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #1f2937;
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    .merchant-nmid {
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0;
+      padding: 12px;
+      background: #fff;
+      border: 1px dashed #bbb;
+      border-radius: 10px;
+    }
+
+    .timer-text {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 14px;
+    }
+
+    .timer-count {
+      color: var(--qris-red);
+      font-weight: bold;
+    }
+
+    .btn-verify {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #059669;
+      color: white;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-verify:hover {
+      background: #047857;
+    }
+
+    .btn-close {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: #9ca3af;
+    }
+
+    /* Output Hasil Ramalan */
+    .result-container {
+      display: none;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-display {
+      background: #06040d;
+      border: 2px solid var(--accent-color);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .card-icon { font-size: 3.5rem; margin-bottom: 6px; }
+    .card-title { font-size: 1.4rem; color: var(--accent-color); font-weight: bold; }
+    .card-element { font-size: 0.8rem; color: var(--accent-purple); text-transform: uppercase; }
+
+    .section-title {
+      color: var(--accent-color);
+      font-size: 0.95rem;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+      padding-bottom: 4px;
+    }
+
+    .info-box {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #e5e7eb;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent-purple);
+      margin-bottom: 10px;
+    }
+
+    .grid-aspects { display: flex; flex-direction: column; gap: 10px; }
+    .aspect-card { background: #06040d; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color); }
+    .aspect-header { font-size: 0.9rem; font-weight: bold; margin-bottom: 4px; }
+    .aspect-finance { color: #10b981; }
+    .aspect-love { color: #f43f5e; }
+    .aspect-health { color: #3b82f6; }
+    .aspect-career { color: #f59e0b; }
+    .aspect-text { font-size: 0.85rem; color: #d1d5db; line-height: 1.5; }
+    .action-box { border-left-color: var(--accent-color); background: rgba(255, 215, 0, 0.06); }
+    ul.action-list { margin-left: 18px; margin-top: 6px; }
+    ul.action-list li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🔮 Oracle Tarot Pro</h1>
+    <p class="subtitle">Ramalan Komplit Hanya Rp 2.000 via QRIS</p>
+
+    <form id="tarotForm">
+      <div class="form-group">
+        <label for="nama">Nama Lengkap</label>
+        <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required>
+      </div>
+
+      <div class="form-group">
+        <label for="pekerjaan">Pekerjaan / Status</label>
+        <input type="text" id="pekerjaan" placeholder="Contoh: Mahasiswa, Freelancer" required>
+      </div>
+
+      <div class="form-group">
+        <label for="tglLahir">Tanggal Lahir</label>
+        <input type="date" id="tglLahir" required>
+      </div>
+
+      <div class="form-group">
+        <label for="hariRamal">Hari yang Ingin Diramal</label>
+        <select id="hariRamal" required>
+          <option value="Hari Ini">Hari Ini</option>
+          <option value="Besok">Besok</option>
+          <option value="Akhir Pekan Ini">Akhir Pekan Ini</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-submit">Lanjut ke Pembayaran QRIS (Rp 2.000)</button>
+    </form>
+
+    <!-- Modal Paywall QRIS -->
+    <div class="modal-paywall" id="modalPaywall">
+      <div class="modal-content">
+        <button class="btn-close" onclick="closePaywall()">&times;</button>
+        <div class="qris-header">
+          <span class="qris-logo">QRIS</span>
+          <span class="qris-price">Rp 2.000</span>
+        </div>
+        
+        <div class="merchant-name">WARKOP TERAS KOPI 1</div>
+        <div class="merchant-nmid">NMID: ID1026561086517</div>
+
+        <p style="font-size: 0.78rem; color: #4b5563;">Scan menggunakan GoPay, OVO, DANA, ShopeePay, atau Mobile Banking</p>
+        
+        <!-- Wadah QRIS Otomatis -->
+        <div id="qrcode"></div>
+
+        <div class="timer-text">
+          Selesaikan pembayaran dalam <span class="timer-count" id="timer">05:00</span>
+        </div>
+
+        <button class="btn-verify" id="btnVerify" onclick="verifikasiPembayaran()">
+          Saya Sudah Bayar (Buka Ramalan)
+        </button>
+      </div>
+    </div>
+
+    <!-- Output Hasil Ramalan Tarot -->
+    <div class="result-container" id="resultContainer">
+      <div class="card-display">
+        <div class="card-icon" id="cardIcon">🃏</div>
+        <div class="card-title" id="cardName">Nama Kartu</div>
+        <div class="card-element" id="cardElement">Elemen</div>
+      </div>
+
+      <div class="section-title">✨ Gambaran Utama (<span id="resNama"></span>)</div>
+      <div class="info-box" id="generalText"></div>
+
+      <div class="section-title">📊 Analisis 4 Aspek Utama</div>
+      <div class="grid-aspects">
+        <div class="aspect-card">
+          <div class="aspect-header aspect-finance">💰 Keuangan</div>
+          <div class="aspect-text" id="financeText"></div>
+        </div>
+
+        <div class="aspect-card">
+          <div class="aspect-header aspect-love">💖 Asmara</div>
+          <div class="aspect-text" id="loveText"></div>
+        </div>
+
+        <div class="aspect-card">
+          <div class="aspect-header aspect-career">💼 Karir</div>
+          <div class="aspect-text" id="careerText"></div>
+        </div>
+
+        <div class="aspect-card">
+          <div class="aspect-header aspect-health">🌿 Kesehatan</div>
+          <div class="aspect-text" id="healthText"></div>
+        </div>
+      </div>
+
+      <div class="section-title">🎯 Panduan Langkah Aksi Nyata</div>
+      <div class="info-box action-box" id="actionText"></div>
+    </div>
+  </div>
+
+  <script>
+    // String Payload QRIS WARKOP TERAS KOPI 1 (NMID: ID1026561086517)
+    const NMPN_QRIS_STRING = "00020101021126670016ID.CO.QRIS.WWW01189360088800000000000215ID10265610865170303A01520458125303360540420005802ID5919WARKOP TERAS KOPI 16007JAKARTA61051234062070703A016304C8A2";
+
+    let countdownTimer;
+    let qrcodeObj = null;
+
+    const tarotDeck = [
+      {
+        name: "The Fool (Si Pengembara)",
+        icon: "🎒",
+        element: "Udara",
+        general: "Kartu ini menandakan gelombang energi baru yang sangat segar. Ada dorongan kuat untuk keluar dari zona nyaman.",
+        finance: "Arus kas di titik transisi. Ada potensi keuntungan tak terduga, hindari pengeluaran impulsif.",
+        love: "<b>Single:</b> Daya tarik baru memikat. <b>Berpasangan:</b> Cobalah aktivitas baru bersama.",
+        career: "Sangat baik untuk memulai proyek baru atau mengajukan ide berani.",
+        health: "Stamina prima, kurangi terburu-buru untuk menghindari cedera ringan.",
+        action: "<b>3 Langkah Hari Ini:</b><ul class='action-list'><li>Tulis 1 ide besar Anda.</li><li>Tunda belanja non-primer 24 jam.</li><li>Jalan santai tanpa HP.</li></ul>"
+      },
+      {
+        name: "The Magician (Si Pesulap)",
+        icon: "🪄",
+        element: "Matahari",
+        general: "Semua keahlian dan potensi untuk sukses sudah di genggaman Anda. Waktunya eksekusi!",
+        finance: "Skill atau hobi Anda berpotensi besar menghasilkan arus kas tambahan (*side income*).",
+        love: "<b>Single:</b> Komunikasi memikat. <b>Berpasangan:</b> Diskusi jujur akan menyelesaikan kesalahpahaman.",
+        career: "Tunjukkan keahlian di tempat kerja. Proyek Anda mendapat apresiasi tinggi.",
+        health: "Pikiran jernih, cocok memulai program olahraga atau diet baru.",
+        action: "<b>3 Langkah Hari Ini:</b><ul class='action-list'><li>Selesaikan 1 tugas paling tunda.</li><li>Bantu rekan kerja dengan keahlian Anda.</li><li>Update portofolio Anda.</li></ul>"
+      },
+      {
+        name: "The Sun (Kejayaan)",
+        icon: "☀️",
+        element: "Api",
+        general: "Kejelasan total, kejayaan, kebahagiaan murni, dan hasil memuaskan dari usaha Anda.",
+        finance: "Rezeki mengalir lancar. Ada potensi kejutan finansial atau bonus bisnis.",
+        love: "<b>Single:</b> Pesona positif memikat. <b>Berpasangan:</b> Momen bahagia mempererat ikatan.",
+        career: "Pencapaian diakui atasan/publik. Tidak ada hambatan berarti.",
+        health: "Vitalitas puncak. Energi melimpah untuk menuntaskan berbagai aktivitas.",
+        action: "<b>3 Langkah Hari Ini:</b><ul class='action-list'><li>Tampilkan karya secara terbuka.</li><li>Bagi energi positif ke teman.</li><li>Berjemur matahari pagi 15 menit.</li></ul>"
+      }
+    ];
+
+    function hashString(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash);
+    }
+
+    document.getElementById('tarotForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Tampilkan Pop-up QRIS
+      document.getElementById('modalPaywall').style.display = 'flex';
+
+      // Re-generate Kode QRIS Asli WARKOP TERAS KOPI 1
+      const qrcodeContainer = document.getElementById("qrcode");
+      qrcodeContainer.innerHTML = "";
+      
+      qrcodeObj = new QRCode(qrcodeContainer, {
+        text: NMPN_QRIS_STRING,
+        width: 170,
+        height: 170
+      });
+
+      // Jalankan Timer 5 Menit
+      startTimer(300);
+    });
+
+    function startTimer(duration) {
+      clearInterval(countdownTimer);
+      let timer = duration, minutes, seconds;
+      const display = document.getElementById('timer');
+      
+      countdownTimer = setInterval(function () {
+        minutes = parseInt(timer / 60, 10);
+        seconds = parseInt(timer % 60, 10);
+
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+        display.textContent = minutes + ":" + seconds;
+
+        if (--timer < 0) {
+          clearInterval(countdownTimer);
+          alert("Waktu pembayaran QRIS habis. Silakan coba kembali.");
+          closePaywall();
+        }
+      }, 1000);
+    }
+
+    function closePaywall() {
+      document.getElementById('modalPaywall').style.display = 'none';
+      clearInterval(countdownTimer);
+    }
+
+    function verifikasiPembayaran() {
+      const btn = document.getElementById('btnVerify');
+      btn.innerText = "Memverifikasi Pembayaran...";
+      btn.style.background = "#f59e0b";
+
+      // Simulasi Verifikasi Sukses
+      setTimeout(function() {
+        alert("Pembayaran Rp 2.000 Berhasil!");
+        closePaywall();
+        tampilkanHasilRamalan();
+        btn.innerText = "Saya Sudah Bayar (Buka Ramalan)";
+        btn.style.background = "#059669";
+      }, 1200);
+    }
+
+    function tampilkanHasilRamalan() {
+      const nama = document.getElementById('nama').value.trim();
+      const pekerjaan = document.getElementById('pekerjaan').value.trim();
+      const tglLahir = document.getElementById('tglLahir').value;
+      const hariRamal = document.getElementById('hariRamal').value;
+
+      const combinedKey = `${nama.toLowerCase()}-${pekerjaan.toLowerCase()}-${tglLahir}-${hariRamal}`;
+      const cardIndex = hashString(combinedKey) % tarotDeck.length;
+      const card = tarotDeck[cardIndex];
+
+      document.getElementById('cardIcon').innerText = card.icon;
+      document.getElementById('cardName').innerText = card.name;
+      document.getElementById('cardElement').innerText = `Elemen: ${card.element}`;
+      document.getElementById('resNama').innerText = `${nama} - ${hariRamal}`;
+
+      document.getElementById('generalText').innerHTML = 
+        `Sebagai seorang <b>${pekerjaan}</b>, kartu <b>${card.name}</b> menandakan bahwa energi dominan Anda adalah: ${card.general}`;
+
+      document.getElementById('financeText').innerHTML = card.finance;
+      document.getElementById('loveText').innerHTML = card.love;
+      document.getElementById('careerText').innerHTML = card.career;
+      document.getElementById('healthText').innerHTML = card.health;
+      document.getElementById('actionText').innerHTML = card.action;
+
+      document.getElementById('resultContainer').style.display = 'block';
+      document.getElementById('resultContainer').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
